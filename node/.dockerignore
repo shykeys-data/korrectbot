@@ -1,0 +1,7 @@
+.env
+data/
+tests/
+docs/
+node_modules/
+*.db
+*.db-*

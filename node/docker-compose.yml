@@ -1,0 +1,26 @@
+# KorrectBot (Node.js).   docker compose up -d --build
+services:
+  korrectbot:
+    build: .
+    container_name: korrectbot-node
+    restart: unless-stopped            # 24/7: restarts after a crash or a server reboot
+    env_file: .env
+    environment:
+      DATA_DIR: /app/data
+      CONFIG_PATH: /app/config.js
+      PORT: "3000"
+    volumes:
+      - korrectbot-data:/app/data
+      - ./config.js:/app/config.js:ro    # edit on the server, then send /reload in Telegram
+    ports:
+      - "127.0.0.1:3000:3000"          # dashboard/webhook: only reachable through your HTTPS reverse proxy
+    read_only: true
+    tmpfs: ["/tmp"]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "5" }
+
+volumes:
+  korrectbot-data:

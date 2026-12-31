@@ -1,0 +1,27 @@
+# KorrectBot (Python).   docker compose up -d --build
+services:
+  korrectbot:
+    build: .
+    container_name: korrectbot
+    restart: unless-stopped            # 24/7: restarts after a crash or a server reboot
+    env_file: .env
+    environment:
+      DB_PATH: /app/data/korrectbot.db
+      CONFIG_PATH: /app/config.yaml
+      DASHBOARD_HOST: 0.0.0.0
+      DASHBOARD_PORT: "8080"
+    volumes:
+      - korrectbot-data:/app/data
+      - ./config.yaml:/app/config.yaml:ro   # edit on the server, then send /reload in Telegram
+    ports:
+      - "127.0.0.1:8080:8080"          # dashboard: only reachable through your HTTPS reverse proxy
+    read_only: true
+    tmpfs: ["/tmp"]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "5" }
+
+volumes:
+  korrectbot-data:

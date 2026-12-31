@@ -1,0 +1,39 @@
+[project]
+name = "korrectbot"
+version = "1.1.0"
+description = "KorrectBot - anti-scam, anti-impersonation and anti-spam moderation bot for Telegram groups (Python build)"
+requires-python = ">=3.11"
+
+[tool.ruff]
+line-length = 125
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B", "UP", "S", "BLE", "SIM", "RUF100"]
+ignore = [
+  "S101",   # assert is fine in tests
+  "S311",   # random is used for captcha shuffling, not crypto
+  "S104",   # binding 0.0.0.0 is intended inside Docker
+  "S608",   # SQL is built from fixed fragments; values are always bound parameters (reviewed)
+  "SIM105", "SIM108", "SIM102",
+  "E501",   # long HTML/CSS template lines in the dashboard; readability over wrapping
+  "E741",   # short loop names like `l` in comprehensions
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["E402", "S", "B"]
+
+[tool.mypy]
+python_version = "3.12"
+ignore_missing_imports = true
+check_untyped_defs = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+no_implicit_optional = true
+# python-telegram-bot types update.effective_message / .effective_user etc. as Optional even inside handlers
+# whose filters guarantee them, so `union-attr` is pure noise here. Every other check stays on.
+disable_error_code = ["union-attr"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = ["ignore::ResourceWarning"]
